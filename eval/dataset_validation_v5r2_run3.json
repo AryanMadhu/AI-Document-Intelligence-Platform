@@ -1,0 +1,173 @@
+{
+  "report_version": 1,
+  "part": "public",
+  "revision": "v5r2",
+  "generated_at": "2026-11-30T19:13:48+00:00",
+  "test_summary": "focused: 307 passed; full suite: 701 passed",
+  "validator": {
+    "dataset_splits_sha256_16": "8ef24fc54422d6f4",
+    "retrieval_baseline_sha256_16": "cf3ab1b74b03f101",
+    "script": "eval/dataset_report.py",
+    "script_sha256_16": "0d47e26063c2820d"
+  },
+  "dataset_schema_versions": {
+    "public": 5,
+    "private": 5
+  },
+  "corpus": {
+    "collection": "documents_cosine",
+    "records": 18,
+    "fingerprint": "documents_cosine; 18 chunks; chunk-text sha256 f62c42c2e387",
+    "fingerprint_matches": true
+  },
+  "file_hashes": {
+    "public_dataset": "f31a56ea4d6dffe65ec9f6ffd70b6b6fddfa90c85dabdc95b60cbb33ddc171d6",
+    "public_manifest": "2a1513d2c636ce806dc7803fbd9da908f37eda15991d96bb456e2569ebad6838",
+    "public_overlay": "09014296fa9d13e64e66f4df08cf34fd8d3c8f33a686894101db6dffb222f4ff",
+    "targets": "8148682d53eb75256de5d1e9a664ecea575ae2c8786d00da31ef46bf40a4a542"
+  },
+  "counts": {
+    "questions": 77,
+    "spans": 137,
+    "grade2_spans": 116,
+    "grade1_spans": 21,
+    "spans_credited": 137,
+    "partial_overlaps": 0,
+    "clusters": 67,
+    "multi_question_clusters": 5,
+    "by_category": {
+      "benchmark": 25,
+      "named-entity": 15,
+      "other-docs": 15,
+      "out-of-corpus": 9,
+      "personal-fact": 12,
+      "premise-correction": 1
+    },
+    "by_type": {
+      "direct": 22,
+      "false-premise": 1,
+      "general": 4,
+      "identifier": 14,
+      "indirect": 9,
+      "multi-chunk": 9,
+      "near-domain": 3,
+      "paraphrased": 13,
+      "personal-adjacent": 2
+    },
+    "spans_by_provenance": {
+      "pdf_reextraction": 54,
+      "reconstructed_from_chunks": 83
+    },
+    "locked": 24,
+    "answerable": 67
+  },
+  "splits": {
+    "totals": {
+      "development": 28,
+      "validation": 25,
+      "holdout": 24
+    },
+    "by_category": {
+      "development": {
+        "benchmark": 9,
+        "named-entity": 7,
+        "other-docs": 3,
+        "out-of-corpus": 4,
+        "personal-fact": 5
+      },
+      "validation": {
+        "benchmark": 8,
+        "named-entity": 4,
+        "other-docs": 6,
+        "out-of-corpus": 3,
+        "personal-fact": 3,
+        "premise-correction": 1
+      },
+      "holdout": {
+        "benchmark": 8,
+        "named-entity": 4,
+        "other-docs": 6,
+        "out-of-corpus": 2,
+        "personal-fact": 4
+      }
+    }
+  },
+  "targets_deviation": {},
+  "category_mapping_v4_to_v5": {
+    "personal-name": "named-entity"
+  },
+  "out_of_corpus": {
+    "count": 9,
+    "personal_adjacent": 2
+  },
+  "premise_correction": {
+    "count": 1,
+    "by_split": {
+      "validation": 1
+    }
+  },
+  "components": {
+    "questions_with_components": 8,
+    "multi_part_questions": 7
+  },
+  "checks": {
+    "spans_all_credited": true,
+    "no_partial_overlaps": true,
+    "multi_chunk_ok": true,
+    "splits_valid": true,
+    "manifest_split_agrees": true,
+    "manifest_covers_all_questions": true,
+    "corpus_fingerprint_matches": true,
+    "no_legacy_category_labels": true,
+    "locked_in_development": true,
+    "answerable_fields_ok": true,
+    "ooc_fields_ok": true,
+    "premise_correction_fields_ok": true,
+    "components_valid": true,
+    "multi_part_has_components": true,
+    "premise_correction_separate": true,
+    "personal_adjacent_ok": true,
+    "public_files_clean": true
+  },
+  "owner_review": {
+    "scope": "private",
+    "pending": 29,
+    "approved": 0,
+    "other": 0,
+    "total": 29
+  },
+  "status": {
+    "structurally_valid": true,
+    "owner_approved": false,
+    "frozen": false,
+    "note": "Structural validation is not owner approval. The dataset is not frozen or final. The held-out split is held out, not blind."
+  },
+  "public_leak_scan": {
+    "files": {
+      "relevance_set_public_v5r2.json": {
+        "private_ids": 0,
+        "private_tags": 0,
+        "private_docs": 0
+      },
+      "relevance_v5r2_public_overlay.json": {
+        "private_ids": 0,
+        "private_tags": 0,
+        "private_docs": 0
+      },
+      "split_manifest_public_v5r2.json": {
+        "private_ids": 0,
+        "private_tags": 0,
+        "private_docs": 0
+      },
+      "split_targets_v5r2.json": {
+        "private_ids": 0,
+        "private_tags": 0,
+        "private_docs": 0
+      }
+    },
+    "public_files_clean": true,
+    "exempt_tags_in_public_corpus": 2,
+    "exemption_rule": "private tag names that also occur as whole words in public evidence spans (public corpus text) are not counted as leaks; private question IDs and private document names are never exempt"
+  },
+  "content_digest": "46deccd135ce0949"
+}
