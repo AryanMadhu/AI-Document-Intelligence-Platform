@@ -246,6 +246,12 @@ def test_property_citations_derive_from_in_context_chunks_grounded(chunks) -> No
     answer routed through Query_Service.answer, citations must be non-empty and
     each ``(document, page, excerpt)`` must equal some in-context chunk's
     ``(document_name, page_number, chunk_text)``.
+
+    Citations are DEDUPLICATED by ``(document_name, page_number)`` (Task 17A,
+    Step 4), keeping the FIRST (highest-ranked) chunk per key. So the citation
+    count equals the number of UNIQUE (document, page) keys — not necessarily
+    the raw chunk count — and every unique key is represented exactly once,
+    while grounding is preserved (each excerpt is a real in-context chunk text).
     """
     grounded_answer = "A grounded answer drawn from the context."
     llm = _StubLLMProvider(grounded_answer)
@@ -256,14 +262,30 @@ def test_property_citations_derive_from_in_context_chunks_grounded(chunks) -> No
 
     assert isinstance(response, QueryResponse)
     assert response.answer == grounded_answer
-    assert len(response.citations) == len(chunks)
 
+    # One citation per UNIQUE (document, page) key (dedup).
+    unique_keys = {(c.chunk.document_name, c.chunk.page_number) for c in chunks}
+    assert len(response.citations) == len(unique_keys)
+    assert len(response.citations) >= 1
+
+    # Every citation key is unique within the response (no duplicates emitted).
+    citation_keys = [(c.document, c.page) for c in response.citations]
+    assert len(citation_keys) == len(set(citation_keys))
+    assert set(citation_keys) == unique_keys
+
+    # Grounding: each citation still maps to an in-context chunk, and the kept
+    # excerpt is the FIRST (highest-ranked) chunk's text for its key.
     in_context = {
         (c.chunk.document_name, c.chunk.page_number, c.chunk.chunk_text)
         for c in chunks
     }
+    first_text_by_key: dict[tuple[str, int], str] = {}
+    for c in chunks:
+        key = (c.chunk.document_name, c.chunk.page_number)
+        first_text_by_key.setdefault(key, c.chunk.chunk_text)
     for citation in response.citations:
         assert (citation.document, citation.page, citation.excerpt) in in_context
+        assert citation.excerpt == first_text_by_key[(citation.document, citation.page)]
 
 
 @settings(max_examples=100, deadline=None)
