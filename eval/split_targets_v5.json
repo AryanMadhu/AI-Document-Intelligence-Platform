@@ -1,0 +1,7 @@
+{
+  "benchmark": {"development": 9, "validation": 8, "holdout": 8},
+  "other-docs": {"development": 3, "validation": 6, "holdout": 6},
+  "personal-name": {"development": 7, "validation": 4, "holdout": 4},
+  "personal-fact": {"development": 5, "validation": 3, "holdout": 4},
+  "out-of-corpus": {"development": 4, "validation": 3, "holdout": 3}
+}

@@ -1,0 +1,621 @@
+{
+  "manifest_version": 1,
+  "salt": "phase4c-relevance-v5-20261112",
+  "part": "public",
+  "dataset_files": [
+    {
+      "label": "public",
+      "sha256_12": "526e10361139",
+      "questions": 48,
+      "version": 5,
+      "corpus_version": "documents_cosine; 18 chunks; chunk-text sha256 f62c42c2e387"
+    }
+  ],
+  "targets": {
+    "benchmark": {
+      "development": 9,
+      "validation": 8,
+      "holdout": 8
+    },
+    "other-docs": {
+      "development": 3,
+      "validation": 6,
+      "holdout": 6
+    },
+    "out-of-corpus": {
+      "development": 4,
+      "validation": 3,
+      "holdout": 3
+    }
+  },
+  "locked_development_ids": [
+    "G01",
+    "G02",
+    "ML-01",
+    "ML-02",
+    "ML-03",
+    "NLP-01",
+    "NLP-02",
+    "NLP-03",
+    "NN-01",
+    "NN-02",
+    "NN-03",
+    "O01",
+    "O02",
+    "O03",
+    "O04"
+  ],
+  "clusters": [
+    {
+      "cluster_id": "fc-0069878ac406",
+      "category": "benchmark",
+      "question_ids": [
+        "NN-01"
+      ],
+      "split": "development"
+    },
+    {
+      "cluster_id": "fc-08e020fa78cc",
+      "category": "out-of-corpus",
+      "question_ids": [
+        "O03"
+      ],
+      "split": "development"
+    },
+    {
+      "cluster_id": "fc-0af42971ba78",
+      "category": "benchmark",
+      "question_ids": [
+        "NLP-07"
+      ],
+      "split": "validation"
+    },
+    {
+      "cluster_id": "fc-0cfec58c78a8",
+      "category": "benchmark",
+      "question_ids": [
+        "ML-10"
+      ],
+      "split": "holdout"
+    },
+    {
+      "cluster_id": "fc-121c56d0970b",
+      "category": "other-docs",
+      "question_ids": [
+        "OS-02"
+      ],
+      "split": "holdout"
+    },
+    {
+      "cluster_id": "fc-15fdf797dfbc",
+      "category": "benchmark",
+      "question_ids": [
+        "NN-04"
+      ],
+      "split": "validation"
+    },
+    {
+      "cluster_id": "fc-19db96e5f8cf",
+      "category": "other-docs",
+      "question_ids": [
+        "OS-05"
+      ],
+      "split": "validation"
+    },
+    {
+      "cluster_id": "fc-1f48187e0aab",
+      "category": "benchmark",
+      "question_ids": [
+        "NN-05"
+      ],
+      "split": "holdout"
+    },
+    {
+      "cluster_id": "fc-1fd4289e99f9",
+      "category": "out-of-corpus",
+      "question_ids": [
+        "O06"
+      ],
+      "split": "validation"
+    },
+    {
+      "cluster_id": "fc-2863ad5f86a5",
+      "category": "other-docs",
+      "question_ids": [
+        "G02",
+        "OS-07"
+      ],
+      "split": "development"
+    },
+    {
+      "cluster_id": "fc-29194ac7540b",
+      "category": "benchmark",
+      "question_ids": [
+        "ML-03"
+      ],
+      "split": "development"
+    },
+    {
+      "cluster_id": "fc-2c2a6502ff9e",
+      "category": "other-docs",
+      "question_ids": [
+        "OS-01"
+      ],
+      "split": "holdout"
+    },
+    {
+      "cluster_id": "fc-3838cab5c4ef",
+      "category": "benchmark",
+      "question_ids": [
+        "ML-11"
+      ],
+      "split": "validation"
+    },
+    {
+      "cluster_id": "fc-3ab94d3a1f35",
+      "category": "benchmark",
+      "question_ids": [
+        "NN-06"
+      ],
+      "split": "holdout"
+    },
+    {
+      "cluster_id": "fc-449334f5aeb5",
+      "category": "other-docs",
+      "question_ids": [
+        "G01"
+      ],
+      "split": "development"
+    },
+    {
+      "cluster_id": "fc-47df75933669",
+      "category": "out-of-corpus",
+      "question_ids": [
+        "O08"
+      ],
+      "split": "holdout"
+    },
+    {
+      "cluster_id": "fc-4d1e84bb32cf",
+      "category": "other-docs",
+      "question_ids": [
+        "DC-06"
+      ],
+      "split": "validation"
+    },
+    {
+      "cluster_id": "fc-4ef86baf8349",
+      "category": "other-docs",
+      "question_ids": [
+        "OS-04"
+      ],
+      "split": "holdout"
+    },
+    {
+      "cluster_id": "fc-508652aae900",
+      "category": "benchmark",
+      "question_ids": [
+        "ML-07"
+      ],
+      "split": "validation"
+    },
+    {
+      "cluster_id": "fc-567dfe25b398",
+      "category": "benchmark",
+      "question_ids": [
+        "ML-06"
+      ],
+      "split": "holdout"
+    },
+    {
+      "cluster_id": "fc-6a1740b83ec7",
+      "category": "benchmark",
+      "question_ids": [
+        "ML-02"
+      ],
+      "split": "development"
+    },
+    {
+      "cluster_id": "fc-71c2fa6a9194",
+      "category": "out-of-corpus",
+      "question_ids": [
+        "O04"
+      ],
+      "split": "development"
+    },
+    {
+      "cluster_id": "fc-7667ec528d87",
+      "category": "benchmark",
+      "question_ids": [
+        "NLP-03"
+      ],
+      "split": "development"
+    },
+    {
+      "cluster_id": "fc-8b68c5de453e",
+      "category": "other-docs",
+      "question_ids": [
+        "OS-03"
+      ],
+      "split": "holdout"
+    },
+    {
+      "cluster_id": "fc-9439bb13792c",
+      "category": "benchmark",
+      "question_ids": [
+        "NLP-04"
+      ],
+      "split": "validation"
+    },
+    {
+      "cluster_id": "fc-94d63f6fa05a",
+      "category": "other-docs",
+      "question_ids": [
+        "DC-01"
+      ],
+      "split": "validation"
+    },
+    {
+      "cluster_id": "fc-9c2a35c7cddd",
+      "category": "benchmark",
+      "question_ids": [
+        "NLP-05"
+      ],
+      "split": "validation"
+    },
+    {
+      "cluster_id": "fc-a3c3cdd72660",
+      "category": "out-of-corpus",
+      "question_ids": [
+        "O02"
+      ],
+      "split": "development"
+    },
+    {
+      "cluster_id": "fc-a577be8328d5",
+      "category": "benchmark",
+      "question_ids": [
+        "NLP-02"
+      ],
+      "split": "development"
+    },
+    {
+      "cluster_id": "fc-a592ed2ed4df",
+      "category": "benchmark",
+      "question_ids": [
+        "NN-02"
+      ],
+      "split": "development"
+    },
+    {
+      "cluster_id": "fc-a7511239cac4",
+      "category": "benchmark",
+      "question_ids": [
+        "ML-09"
+      ],
+      "split": "validation"
+    },
+    {
+      "cluster_id": "fc-b263459ab472",
+      "category": "benchmark",
+      "question_ids": [
+        "ML-08"
+      ],
+      "split": "holdout"
+    },
+    {
+      "cluster_id": "fc-b865d5c1e746",
+      "category": "benchmark",
+      "question_ids": [
+        "ML-05"
+      ],
+      "split": "holdout"
+    },
+    {
+      "cluster_id": "fc-c15de58384e5",
+      "category": "other-docs",
+      "question_ids": [
+        "DC-03"
+      ],
+      "split": "validation"
+    },
+    {
+      "cluster_id": "fc-c201e366f44e",
+      "category": "other-docs",
+      "question_ids": [
+        "DC-05"
+      ],
+      "split": "validation"
+    },
+    {
+      "cluster_id": "fc-c27ce2eab6f6",
+      "category": "out-of-corpus",
+      "question_ids": [
+        "O01"
+      ],
+      "split": "development"
+    },
+    {
+      "cluster_id": "fc-c766d9b88a92",
+      "category": "other-docs",
+      "question_ids": [
+        "OS-06"
+      ],
+      "split": "holdout"
+    },
+    {
+      "cluster_id": "fc-cefe1ae78fa2",
+      "category": "other-docs",
+      "question_ids": [
+        "DC-04"
+      ],
+      "split": "holdout"
+    },
+    {
+      "cluster_id": "fc-ddb3ea5be9b9",
+      "category": "benchmark",
+      "question_ids": [
+        "ML-01"
+      ],
+      "split": "development"
+    },
+    {
+      "cluster_id": "fc-df63c4c2eb71",
+      "category": "benchmark",
+      "question_ids": [
+        "NN-03"
+      ],
+      "split": "development"
+    },
+    {
+      "cluster_id": "fc-e26effa6f225",
+      "category": "benchmark",
+      "question_ids": [
+        "NLP-06"
+      ],
+      "split": "holdout"
+    },
+    {
+      "cluster_id": "fc-e7ed67f82c7c",
+      "category": "other-docs",
+      "question_ids": [
+        "DC-02"
+      ],
+      "split": "validation"
+    },
+    {
+      "cluster_id": "fc-ebcaf03c2d0f",
+      "category": "benchmark",
+      "question_ids": [
+        "ML-04"
+      ],
+      "split": "validation"
+    },
+    {
+      "cluster_id": "fc-ec7445e192d3",
+      "category": "out-of-corpus",
+      "question_ids": [
+        "O05"
+      ],
+      "split": "validation"
+    },
+    {
+      "cluster_id": "fc-f04fe65dd0f7",
+      "category": "benchmark",
+      "question_ids": [
+        "NLP-01"
+      ],
+      "split": "development"
+    },
+    {
+      "cluster_id": "fc-f4d80acce677",
+      "category": "out-of-corpus",
+      "question_ids": [
+        "O07"
+      ],
+      "split": "holdout"
+    },
+    {
+      "cluster_id": "fc-faeb2aa83e9b",
+      "category": "benchmark",
+      "question_ids": [
+        "NN-07"
+      ],
+      "split": "holdout"
+    }
+  ],
+  "questions": {
+    "ML-01": {
+      "split": "development",
+      "cluster_id": "fc-ddb3ea5be9b9"
+    },
+    "ML-02": {
+      "split": "development",
+      "cluster_id": "fc-6a1740b83ec7"
+    },
+    "ML-03": {
+      "split": "development",
+      "cluster_id": "fc-29194ac7540b"
+    },
+    "NN-01": {
+      "split": "development",
+      "cluster_id": "fc-0069878ac406"
+    },
+    "NN-02": {
+      "split": "development",
+      "cluster_id": "fc-a592ed2ed4df"
+    },
+    "NN-03": {
+      "split": "development",
+      "cluster_id": "fc-df63c4c2eb71"
+    },
+    "NLP-01": {
+      "split": "development",
+      "cluster_id": "fc-f04fe65dd0f7"
+    },
+    "NLP-02": {
+      "split": "development",
+      "cluster_id": "fc-a577be8328d5"
+    },
+    "NLP-03": {
+      "split": "development",
+      "cluster_id": "fc-7667ec528d87"
+    },
+    "G01": {
+      "split": "development",
+      "cluster_id": "fc-449334f5aeb5"
+    },
+    "G02": {
+      "split": "development",
+      "cluster_id": "fc-2863ad5f86a5"
+    },
+    "O01": {
+      "split": "development",
+      "cluster_id": "fc-c27ce2eab6f6"
+    },
+    "O02": {
+      "split": "development",
+      "cluster_id": "fc-a3c3cdd72660"
+    },
+    "O03": {
+      "split": "development",
+      "cluster_id": "fc-08e020fa78cc"
+    },
+    "O04": {
+      "split": "development",
+      "cluster_id": "fc-71c2fa6a9194"
+    },
+    "ML-04": {
+      "split": "validation",
+      "cluster_id": "fc-ebcaf03c2d0f"
+    },
+    "ML-05": {
+      "split": "holdout",
+      "cluster_id": "fc-b865d5c1e746"
+    },
+    "ML-06": {
+      "split": "holdout",
+      "cluster_id": "fc-567dfe25b398"
+    },
+    "ML-07": {
+      "split": "validation",
+      "cluster_id": "fc-508652aae900"
+    },
+    "ML-08": {
+      "split": "holdout",
+      "cluster_id": "fc-b263459ab472"
+    },
+    "ML-09": {
+      "split": "validation",
+      "cluster_id": "fc-a7511239cac4"
+    },
+    "ML-10": {
+      "split": "holdout",
+      "cluster_id": "fc-0cfec58c78a8"
+    },
+    "ML-11": {
+      "split": "validation",
+      "cluster_id": "fc-3838cab5c4ef"
+    },
+    "NN-04": {
+      "split": "validation",
+      "cluster_id": "fc-15fdf797dfbc"
+    },
+    "NN-05": {
+      "split": "holdout",
+      "cluster_id": "fc-1f48187e0aab"
+    },
+    "NN-06": {
+      "split": "holdout",
+      "cluster_id": "fc-3ab94d3a1f35"
+    },
+    "NN-07": {
+      "split": "holdout",
+      "cluster_id": "fc-faeb2aa83e9b"
+    },
+    "NLP-04": {
+      "split": "validation",
+      "cluster_id": "fc-9439bb13792c"
+    },
+    "NLP-05": {
+      "split": "validation",
+      "cluster_id": "fc-9c2a35c7cddd"
+    },
+    "NLP-06": {
+      "split": "holdout",
+      "cluster_id": "fc-e26effa6f225"
+    },
+    "NLP-07": {
+      "split": "validation",
+      "cluster_id": "fc-0af42971ba78"
+    },
+    "OS-01": {
+      "split": "holdout",
+      "cluster_id": "fc-2c2a6502ff9e"
+    },
+    "OS-02": {
+      "split": "holdout",
+      "cluster_id": "fc-121c56d0970b"
+    },
+    "OS-03": {
+      "split": "holdout",
+      "cluster_id": "fc-8b68c5de453e"
+    },
+    "OS-04": {
+      "split": "holdout",
+      "cluster_id": "fc-4ef86baf8349"
+    },
+    "OS-05": {
+      "split": "validation",
+      "cluster_id": "fc-19db96e5f8cf"
+    },
+    "OS-06": {
+      "split": "holdout",
+      "cluster_id": "fc-c766d9b88a92"
+    },
+    "OS-07": {
+      "split": "development",
+      "cluster_id": "fc-2863ad5f86a5"
+    },
+    "DC-01": {
+      "split": "validation",
+      "cluster_id": "fc-94d63f6fa05a"
+    },
+    "DC-02": {
+      "split": "validation",
+      "cluster_id": "fc-e7ed67f82c7c"
+    },
+    "DC-03": {
+      "split": "validation",
+      "cluster_id": "fc-c15de58384e5"
+    },
+    "DC-04": {
+      "split": "holdout",
+      "cluster_id": "fc-cefe1ae78fa2"
+    },
+    "DC-05": {
+      "split": "validation",
+      "cluster_id": "fc-c201e366f44e"
+    },
+    "DC-06": {
+      "split": "validation",
+      "cluster_id": "fc-4d1e84bb32cf"
+    },
+    "O05": {
+      "split": "validation",
+      "cluster_id": "fc-ec7445e192d3"
+    },
+    "O06": {
+      "split": "validation",
+      "cluster_id": "fc-1fd4289e99f9"
+    },
+    "O07": {
+      "split": "holdout",
+      "cluster_id": "fc-f4d80acce677"
+    },
+    "O08": {
+      "split": "holdout",
+      "cluster_id": "fc-47df75933669"
+    }
+  }
+}
