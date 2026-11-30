@@ -61,7 +61,7 @@ class VectorStore:
     def __init__(
         self,
         persist_path: str = "chroma_db",
-        collection_name: str = "documents",
+        collection_name: str = "documents_cosine",
     ) -> None:
         """Open (or create) a persistent Chroma collection.
 
@@ -80,9 +80,22 @@ class VectorStore:
         self._client = chromadb.PersistentClient(path=persist_path)
         # embedding_function=None => we always pass explicit embeddings; Chroma
         # performs no server-side embedding of its own.
+        #
+        # metadata={"hnsw:space": "cosine"} requests the cosine distance space
+        # for the HNSW index. Backward-safety caveat: Chroma only HONORS this
+        # when it CREATES the collection. For an EXISTING collection it keeps
+        # whatever space it was first created with and never converts (it will
+        # even refuse a differing space). The app's default collection is now
+        # "documents_cosine" (Task 17C cutover), which already exists in the
+        # real store with the cosine space (migrated from the preserved L2
+        # "documents" collection by scripts/migrate_to_cosine.py). For any
+        # already-existing collection this flag is a no-op (Chroma keeps the
+        # original space); it only sets cosine when creating a brand-NEW
+        # collection. No silent, in-place space change of live data.
         self._collection = self._client.get_or_create_collection(
             name=collection_name,
             embedding_function=None,
+            metadata={"hnsw:space": "cosine"},
         )
 
     def add_chunks(
@@ -391,9 +404,24 @@ class VectorStore:
 
         Score convention: Chroma returns a *distance* per hit. This wrapper
         converts distance to a similarity score deterministically as
-        ``score = 1.0 - distance`` (smaller distance => larger score). Callers
-        and tests should rely only on the *ordering* of scores (non-increasing),
-        not on the exact metric value.
+        ``score = 1.0 - distance`` (smaller distance => larger score). The
+        formula is unchanged; only its *meaning* depends on the collection's
+        configured space:
+
+        * Under the **cosine** space (new collections created by this wrapper,
+          and the migrated ``documents_cosine`` collection) Chroma returns a
+          cosine *distance* ``= 1 - cosine_similarity``, so ``1.0 - distance``
+          recovers the cosine *similarity* in ``[-1, 1]`` (higher = more
+          similar). ``1.0`` means identical direction, ``0.0`` orthogonal.
+        * Under a **legacy L2** collection (the existing real ``documents``
+          store, created before the cosine flag) the distance is a squared-L2
+          distance, so ``1.0 - distance`` is the old unbounded transform with no
+          fixed range.
+
+        In both cases the ordering is still correct (non-increasing score =
+        most-similar-first); only the cosine case gives scores a bounded,
+        interpretable meaning (which is what the optional relevance threshold in
+        the retrieval service relies on).
 
         Args:
             query_embedding: The query vector to search with.
@@ -427,6 +455,9 @@ class VectorStore:
         retrieved: list[RetrievedChunk] = []
         for index, metadata in enumerate(metadatas):
             distance = distances[index] if index < len(distances) else 0.0
+            # score = 1.0 - distance. Under the cosine space this is the cosine
+            # similarity in [-1, 1] (higher = more similar); under a legacy L2
+            # collection it is the old unbounded transform. Formula unchanged.
             score = 1.0 - float(distance)
             retrieved.append(
                 RetrievedChunk(
