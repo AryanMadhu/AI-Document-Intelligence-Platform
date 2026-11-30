@@ -24,6 +24,7 @@ eval/*
 !eval/*.md
 !eval/*.py
 eval/results/
+eval/relevance_set_private.json
 notebooks/*
 !notebooks/.gitkeep
 
@@ -41,7 +42,45 @@ Thumbs.db
 exports/
 
 # Manual or Testing Scripts
-scripts/
+# Ignore all scripts by default, but track the reproducible migration procedure.
+scripts/*
+!scripts/migrate_to_cosine.py
 
 # Documents for now
 docs/
+
+# Private evaluation data (Phase 4B). Must never be committed.
+/eval/private/
+/eval/*private*
+
+# Local-only experiment scratch artifacts and logs (project root only)
+/_qwen_scratch/
+/_qwen_resource_test.py
+/pv.txt
+/ci.txt
+/svc.txt
+/p[0-9].txt
+/q_a.txt
+/q_b.txt
+/q_dl.txt
+/b[0-9].txt
+/t[0-9].txt
+/g[0-9].txt
+/h[0-9].txt
+/v[0-9].txt
+# Phase 4C scratch logs (root only, exact narrow patterns)
+/h1[0-9].txt
+/h2[0-9].txt
+/t1[0-2].txt
+/g10.txt
+/dbg.txt
+# Local-only evaluation artifacts (exact paths). The frozen v4 public file
+# describes private evidence categories; run1/run2 reports are superseded.
+/eval/relevance_set_public.json
+/eval/dataset_validation_v5r2.json
+/eval/dataset_validation_v5r2_run2.json
+# Phase 4D scratch logs (root only, exact names)
+/g11.txt
+/h30.txt
+/h31.txt
+/h32.txt
