@@ -72,6 +72,31 @@ def _get_optional_str(env_name: str) -> Optional[str]:
     return raw
 
 
+def _get_optional_float(env_name: str) -> Optional[float]:
+    """Return an optional float setting from the environment, or ``None``.
+
+    Mirrors :func:`_get_optional_str` for the "unset OR whitespace-empty means
+    not configured" convention, then coerces a present value to ``float`` like
+    :func:`_get_int` coerces to ``int``. A blank ``MIN_RELEVANCE_SCORE=`` is
+    therefore safe (it yields ``None``, never a parse crash), while a
+    present-but-invalid value (e.g. ``"abc"``) raises ``ValueError`` — consistent
+    with ``_get_int``'s strict coercion of a present value.
+
+    Args:
+        env_name: The environment variable name to read.
+
+    Returns:
+        The parsed float, or ``None`` when the variable is unset or whitespace.
+
+    Raises:
+        ValueError: If the environment value is present but not a valid float.
+    """
+    raw = os.environ.get(env_name)
+    if raw is None or raw.strip() == "":
+        return None
+    return float(raw.strip())
+
+
 @dataclass
 class Config:
     """Typed, immutable-ish snapshot of platform configuration.
@@ -89,6 +114,12 @@ class Config:
         chunk_overlap_tokens: Overlap between consecutive chunks in tokens.
         max_pdf_size_mb: Maximum accepted PDF size in megabytes.
         max_pdf_pages: Maximum accepted PDF page count.
+        min_relevance_score: Optional cosine-similarity floor applied to
+            retrieval results. ``None`` (the default) means relevance filtering
+            is DISABLED — retrieval returns exactly what it does today. When set,
+            the retrieval service keeps only chunks whose ``score`` is ``>=`` this
+            value (higher = more relevant under the cosine space). This is a
+            non-secret setting and appears in ``repr``.
         gemini_api_key: Google Gemini credential (env-only, may be ``None``).
         openai_api_key: OpenAI credential (env-only, may be ``None``).
         anthropic_api_key: Anthropic credential (env-only, may be ``None``).
@@ -103,6 +134,9 @@ class Config:
     chunk_overlap_tokens: int = 90
     max_pdf_size_mb: int = 5
     max_pdf_pages: int = 50
+    # Optional cosine-similarity floor for retrieval. None => filtering DISABLED
+    # (default). Non-secret: shown in repr.
+    min_relevance_score: Optional[float] = None
 
     # Credentials: env-only, never rendered in repr to prevent secret leakage.
     gemini_api_key: Optional[str] = field(default=None, repr=False)
@@ -140,6 +174,8 @@ class Config:
             chunk_overlap_tokens=_get_int("CHUNK_OVERLAP_TOKENS", 90),
             max_pdf_size_mb=_get_int("MAX_PDF_SIZE_MB", 5),
             max_pdf_pages=_get_int("MAX_PDF_PAGES", 50),
+            # Unset or blank MIN_RELEVANCE_SCORE => None (filtering disabled).
+            min_relevance_score=_get_optional_float("MIN_RELEVANCE_SCORE"),
             gemini_api_key=_get_optional_str("GEMINI_API_KEY"),
             openai_api_key=_get_optional_str("OPENAI_API_KEY"),
             anthropic_api_key=_get_optional_str("ANTHROPIC_API_KEY"),

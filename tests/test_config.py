@@ -23,6 +23,7 @@ _ALL_ENV_VARS = (
     "CHUNK_OVERLAP_TOKENS",
     "MAX_PDF_SIZE_MB",
     "MAX_PDF_PAGES",
+    "MIN_RELEVANCE_SCORE",
     "GEMINI_API_KEY",
     "OPENAI_API_KEY",
     "ANTHROPIC_API_KEY",
@@ -172,3 +173,53 @@ def test_repr_does_not_leak_credential_values(
     # Non-secret settings may still appear in repr.
     assert "top_k=5" in rendered
     assert "llm_provider='gemini'" in rendered
+
+
+# ---------------------------------------------------------------------------
+# MIN_RELEVANCE_SCORE (optional cosine-similarity floor; default None).
+# ---------------------------------------------------------------------------
+
+
+def test_min_relevance_score_unset_is_none(clean_env: None) -> None:
+    """Unset MIN_RELEVANCE_SCORE => relevance filtering disabled (None)."""
+    config = Config.from_env(load_env_file=False)
+    assert config.min_relevance_score is None
+
+
+def test_min_relevance_score_blank_is_none(
+    clean_env: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A blank/whitespace MIN_RELEVANCE_SCORE is treated as unset (None), no crash."""
+    monkeypatch.setenv("MIN_RELEVANCE_SCORE", "")
+    assert Config.from_env(load_env_file=False).min_relevance_score is None
+
+    monkeypatch.setenv("MIN_RELEVANCE_SCORE", "   ")
+    assert Config.from_env(load_env_file=False).min_relevance_score is None
+
+
+def test_min_relevance_score_valid_float_parsed(
+    clean_env: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A valid numeric value is coerced to a float."""
+    monkeypatch.setenv("MIN_RELEVANCE_SCORE", "0.3")
+    config = Config.from_env(load_env_file=False)
+    assert config.min_relevance_score == pytest.approx(0.3)
+    assert isinstance(config.min_relevance_score, float)
+
+
+def test_min_relevance_score_invalid_raises_value_error(
+    clean_env: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A present-but-invalid value raises ValueError (consistent with _get_int)."""
+    monkeypatch.setenv("MIN_RELEVANCE_SCORE", "not-a-number")
+    with pytest.raises(ValueError):
+        Config.from_env(load_env_file=False)
+
+
+def test_min_relevance_score_appears_in_repr(
+    clean_env: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """min_relevance_score is a non-secret setting and is shown in repr."""
+    monkeypatch.setenv("MIN_RELEVANCE_SCORE", "0.42")
+    rendered = repr(Config.from_env(load_env_file=False))
+    assert "min_relevance_score=0.42" in rendered

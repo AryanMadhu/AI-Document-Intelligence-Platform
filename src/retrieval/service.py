@@ -21,8 +21,11 @@ filtered result set.
        embedding is computed and no compatibility error is raised (R6.5).
     3. Compatibility gating over *all* documents (strict, all-or-nothing).
     4. Embed the question with the active provider (R6.1).
-    5. Query the vector store for the top-k ranked chunks (R6.2) and return them
-       unchanged; the store already returns them in non-increasing score order.
+    5. Query the vector store for the top-k ranked chunks (R6.2).
+    6. Optional relevance filter — when ``Config.min_relevance_score`` is set,
+       drop chunks whose score falls below that cosine-similarity floor,
+       preserving rank order and the top-k cap. When it is ``None`` (the
+       default) the ranked list is returned unchanged (exact legacy behavior).
 
 This component holds no banking- or domain-specific logic (R15.5); it only wires
 the embedding provider to the vector store.
@@ -130,9 +133,17 @@ class Retrieval_Service:
                :class:`ReembeddingRequiredError` listing all affected documents
                and return nothing (strict, all-or-nothing; R15.6, R15.7).
             4. **Embed the question** with the active provider (R6.1).
-            5. **Query** the store for the top-k ranked chunks (R6.2) and return
-               them unchanged — the store already ranks them in non-increasing
-               score order (R6.4).
+            5. **Query** the store for the top-k ranked chunks (R6.2); the store
+               ranks them in non-increasing score order (R6.4).
+            6. **Optional relevance filter** — if ``Config.min_relevance_score``
+               is not ``None``, keep only chunks with ``score >=
+               min_relevance_score`` (higher = more relevant under the cosine
+               space), preserving the existing rank order and the top-k cap. If
+               the floor removes everything, return ``[]`` (the query service
+               already routes an empty retrieval to the no-answer sentinel, so
+               the LLM is never called — no new branch is added here). When
+               ``min_relevance_score`` is ``None`` the ranked list is returned
+               completely unchanged (regression-safe default).
 
         Args:
             question: The natural-language question to search with.
@@ -182,8 +193,19 @@ class Retrieval_Service:
         query_vector = self._embedding_provider.embed_query(question)
 
         # 5. Query the store; it returns min(top_k, store_size) chunks already
-        #    ranked in non-increasing score order. Return unchanged (no re-sort).
-        return self._vector_store.query(query_vector, effective_top_k)
+        #    ranked in non-increasing score order.
+        retrieved = self._vector_store.query(query_vector, effective_top_k)
+
+        # 6. Optional relevance floor. None => filtering disabled: return the
+        #    ranked list unchanged (exact legacy behavior). When set, keep only
+        #    chunks scoring >= the floor; the list comprehension walks the
+        #    already-ranked list so rank order and the top-k cap are preserved.
+        #    An empty result is fine — the query service maps it to the
+        #    no-answer sentinel without calling the LLM.
+        min_score = self._config.min_relevance_score
+        if min_score is None:
+            return retrieved
+        return [item for item in retrieved if item.score >= min_score]
 
     @staticmethod
     def _build_incompatibility_message(
