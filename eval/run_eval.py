@@ -689,6 +689,7 @@ def evaluate_question(
     source_present: bool | None = None,
     coverage_mode: str = "substring",
     coverage_threshold: float = _DEFAULT_OVERLAP_THRESHOLD,
+    min_relevance_score: float | None = None,
 ) -> dict[str, Any]:
     """Evaluate one Eval_Set question end-to-end and return a result row.
 
@@ -711,9 +712,19 @@ def evaluate_question(
             (``"substring"`` default, or ``"overlap"``).
         coverage_threshold: Overlap ratio threshold (used only when
             ``coverage_mode == "overlap"``).
+        min_relevance_score: The active ``Config.min_relevance_score`` (or
+            ``None``). Used ONLY for transparent reporting: when not ``None`` the
+            row records ``chunks_surviving_filter`` (the count of chunks
+            retrieval actually returned — the service already applied the floor,
+            so the observed count reflects the active config). It does NOT change
+            retrieval here.
 
     Returns:
-        A per-question result dict (JSON-serializable).
+        A per-question result dict (JSON-serializable). In addition to the
+        backward-compatible ``retrieved_pairs`` (``[[document, page], ...]``) the
+        row carries ``retrieved_scored`` (``[[document, page, round(score, 6)],
+        ...]``) so an L2-vs-cosine ranking/score comparison is possible from the
+        machine-readable output.
     """
     row: dict[str, Any] = {
         "id": q.id,
@@ -724,6 +735,14 @@ def evaluate_question(
         "retrieval_status": None,
         "hit": None,
         "retrieved_pairs": [],
+        # New: per-chunk scores alongside (document, page) for ranking/score
+        # comparison across metrics (e.g. legacy L2 vs cosine).
+        "retrieved_scored": [],
+        # New: count of chunks surviving the active relevance floor (only
+        # recorded when a floor is configured; None otherwise). Retrieval
+        # already applies the floor via the service, so this is the returned
+        # count under the active config.
+        "chunks_surviving_filter": None,
         "answer_status": None,
         "answer_text": None,
         "fact_present": None,
@@ -742,10 +761,21 @@ def evaluate_question(
         row["retrieved_pairs"] = [
             [item.chunk.document_name, item.chunk.page_number] for item in retrieved
         ]
+        row["retrieved_scored"] = [
+            [item.chunk.document_name, item.chunk.page_number, round(item.score, 6)]
+            for item in retrieved
+        ]
+        # The service has already applied the active relevance floor (if any),
+        # so the returned count IS the surviving count. Only record it when a
+        # floor is configured, to keep the None-default runs noise-free.
+        if min_relevance_score is not None:
+            row["chunks_surviving_filter"] = len(retrieved)
     except Exception as exc:  # includes ReembeddingRequiredError
         row["retrieval_status"] = "error"
         row["hit"] = None
         row["retrieved_pairs"] = []
+        row["retrieved_scored"] = []
+        row["chunks_surviving_filter"] = None
         row["retrieval_error_reason"] = _safe_reason(exc)
 
     # --- Answer step ------------------------------------------------------
@@ -788,6 +818,62 @@ def _fmt_score(score: float | None) -> str:
     return "NA" if score is None else f"{score:.3f}"
 
 
+def read_collection_space(collection: Any) -> str:
+    """Return a Chroma collection's ACTUAL configured HNSW distance space.
+
+    Reads the authoritative ``collection.configuration`` (falling back to
+    ``collection.configuration_json``) rather than ``collection.metadata``,
+    because the metadata dict may not reflect the real HNSW space. Best-effort:
+    returns ``"unknown"`` if the space cannot be determined (never raises), so
+    recording run metadata can never crash an evaluation.
+
+    Args:
+        collection: A Chroma collection object.
+
+    Returns:
+        The configured space string (e.g. ``"cosine"`` or ``"l2"``), or
+        ``"unknown"`` when it cannot be read.
+    """
+    for attr in ("configuration", "configuration_json"):
+        config_obj = getattr(collection, attr, None)
+        if config_obj is None:
+            continue
+        space = _extract_space(config_obj)
+        if space is not None:
+            return space
+    return "unknown"
+
+
+def _extract_space(config_obj: Any) -> str | None:
+    """Pull the HNSW ``space`` out of a Chroma collection configuration object.
+
+    Handles both a mapping-like configuration and an object exposing an
+    ``hnsw``/``space`` attribute. Returns ``None`` when nothing space-like is
+    found so the caller can fall back.
+    """
+    # Mapping-style: {"hnsw": {"space": "cosine"}} or {"space": "cosine"} or
+    # legacy {"hnsw:space": "cosine"}.
+    if isinstance(config_obj, dict):
+        hnsw = config_obj.get("hnsw")
+        if isinstance(hnsw, dict) and hnsw.get("space"):
+            return str(hnsw["space"])
+        if config_obj.get("space"):
+            return str(config_obj["space"])
+        if config_obj.get("hnsw:space"):
+            return str(config_obj["hnsw:space"])
+        return None
+    # Object-style: config.hnsw.space or config.space.
+    hnsw = getattr(config_obj, "hnsw", None)
+    if hnsw is not None:
+        space = getattr(hnsw, "space", None)
+        if space:
+            return str(space)
+    space = getattr(config_obj, "space", None)
+    if space:
+        return str(space)
+    return None
+
+
 def _build_report(
     rows: list[dict[str, Any]],
     run_meta: dict[str, Any],
@@ -825,6 +911,9 @@ def _build_report(
         f"| embedding: {run_meta['embedding_provider']}/{run_meta['embedding_model']}  "
         f"| llm: {run_meta['llm_provider']}/{run_meta['llm_model']}  "
         f"| top_k: {run_meta['top_k']}  "
+        f"| collection: {run_meta.get('collection_name', 'documents')} "
+        f"(space: {run_meta.get('collection_space', 'unknown')})  "
+        f"| min_relevance_score: {run_meta.get('min_relevance_score')}  "
         f"| dataset size: {run_meta['dataset_size']}  "
         f"| coverage_mode: {run_meta.get('coverage_mode', 'substring')}"
         + (
@@ -978,9 +1067,23 @@ def main(argv: list[str] | None = None) -> int:
             f"{_DEFAULT_OVERLAP_THRESHOLD:g}). Ignored for substring mode."
         ),
     )
+    parser.add_argument(
+        "--collection",
+        default="documents",
+        help=(
+            "Name of the Chroma collection to evaluate against (default "
+            "'documents', the app's live collection). Point this at a migrated "
+            "collection (e.g. 'documents_cosine') to compare rankings under a "
+            "different distance metric WITHOUT changing the app default — every "
+            "other knob (embedding provider/model, top_k, question set) is held "
+            "identical so ranking differences are attributable to the metric, "
+            "not config drift."
+        ),
+    )
     args = parser.parse_args(argv)
     coverage_mode = args.coverage_mode
     coverage_threshold = args.overlap_threshold
+    collection_name = args.collection
 
     # Local imports so that importing this module never drags in the heavy
     # provider SDKs / vector store (import safety for the test suite).
@@ -1003,8 +1106,11 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     # --- Build the production stack (mirrors src/api/app.py wiring). --------
+    # The ONLY thing allowed to vary from the app wiring is the collection name
+    # (via --collection), so an L2-vs-cosine comparison is attributable solely
+    # to the distance metric. The app default remains "documents".
     config = Config.from_env()
-    store = VectorStore()
+    store = VectorStore(collection_name=collection_name)
     embedding_provider = build_embedding_provider(config)
     retrieval_service = Retrieval_Service(config, store, embedding_provider)
     query_service = Query_Service(
@@ -1043,10 +1149,15 @@ def main(argv: list[str] | None = None) -> int:
                 source_present=source_present,
                 coverage_mode=coverage_mode,
                 coverage_threshold=coverage_threshold,
+                min_relevance_score=config.min_relevance_score,
             )
         )
 
     # --- Build + write the report. -----------------------------------------
+    # Read the ACTUAL configured space of the collection under test (best-effort,
+    # authoritative via configuration) so results are self-describing and an
+    # L2-vs-cosine comparison is reproducible.
+    collection_space = read_collection_space(store._collection)  # noqa: SLF001
     run_meta = {
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "embedding_provider": embedding_provider.provider_name,
@@ -1055,6 +1166,11 @@ def main(argv: list[str] | None = None) -> int:
         "llm_model": config.llm_model,
         "top_k": config.top_k,
         "dataset_size": len(questions),
+        # Collection + its distance space, for metric-comparison reproducibility.
+        "collection_name": collection_name,
+        "collection_space": collection_space,
+        # Active relevance floor (None = disabled). Recorded for reproducibility.
+        "min_relevance_score": config.min_relevance_score,
         # Self-describing coverage matcher so results are reproducible. The
         # threshold is recorded regardless of mode but only APPLIES in overlap.
         "coverage_mode": coverage_mode,
