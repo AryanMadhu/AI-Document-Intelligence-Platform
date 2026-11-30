@@ -120,11 +120,19 @@ def test_version4_without_new_fields_loads(tmp_path):
     assert ds.locked_ids(data) == {"A1", "O1"}
 
 
+@pytest.mark.skipif(not os.path.exists(PUBLIC_FILE), reason="v4 public dataset is local-only and not available")
 def test_real_public_file_still_loads_as_version4():
     data = rb.load_dataset(PUBLIC_FILE)
     assert data["files"][0]["version"] == 4
     assert len(data["questions"]) == 15
     assert ds.locked_ids(data) == {q["id"] for q in data["questions"]}
+
+
+def test_v4_public_file_test_is_guarded_by_file_existence():
+    """The real-file test skips exactly when the local-only v4 public file is absent."""
+    marks = [m for m in test_real_public_file_still_loads_as_version4.pytestmark if m.name == "skipif"]
+    assert len(marks) == 1
+    assert marks[0].args[0] is (not os.path.exists(PUBLIC_FILE))
 
 
 @pytest.mark.skipif(not os.path.exists(PRIVATE_FILE), reason="private dataset not available locally")
